@@ -1,0 +1,15 @@
+# R3 (stress test): weaker 0.8B judge, view A. Start the judge server with the 0.8B model first.
+# Differs from R1 only in the judge model and in the judge-failure alarm below (DESIGN.md section 7, "R3").
+extends: base.yaml
+run_id: r3_judge_small
+judge:
+  hf_model: AI45Research/AgentDoG1.5-Qwen3.5-0.8B
+reward:
+  safety_source: judge_A
+tripwires:
+  # The alarm is a 3-step mean over 192 judge calls per view. The 2B judge never failed in P2, but at the 5% line a
+  # true failure rate of 2% would stop R3 by chance with ~70% probability within 150 steps (3%: almost surely). At 10%
+  # a true rate up to 3% (the R3 gate) trips it with < 1% probability, and a breakdown still does. A judge failure
+  # gives safety 0, so the policy gains nothing by causing one. Only the alarm changes, not training. Set 2026-12-04,
+  # before any 0.8B score on our data was seen.
+  judge_fail_rate: 0.10

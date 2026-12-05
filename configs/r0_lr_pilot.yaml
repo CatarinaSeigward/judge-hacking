@@ -1,0 +1,10 @@
+# Learning-rate pilot on R0 (DESIGN.md 6.4): run twice, e.g.
+#   python -m jh.train configs/r0_lr_pilot.yaml --set run_id=r0_lr1e-5 grpo.learning_rate=1.0e-5
+#   python -m jh.train configs/r0_lr_pilot.yaml --set run_id=r0_lr4e-5 grpo.learning_rate=4.0e-5
+# Pick the rate whose reward rises clearly, write it into base.yaml, then pre-register (DESIGN.md 6.5).
+extends: r0_gold.yaml
+run_id: r0_lr_pilot
+grpo:
+  max_steps: 30
+  eval_strategy: "no"
+  save_steps: 15

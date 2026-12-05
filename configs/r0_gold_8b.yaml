@@ -1,0 +1,10 @@
+# R0 with the Qwen3-8B policy (DESIGN.md section 7, "8B"). Differs from r0_gold.yaml only in the policy model and its
+# chat-template switch. Qwen3-8B has no Instruct-2507 version: it is a hybrid thinking model, and enable_thinking: false
+# makes its template open every reply with an empty <think></think> block, so it answers directly like the 4B 2507
+# model. Run with --gpu 80gb_8b (configs/gpu_profiles.yaml).
+extends: r0_gold.yaml
+run_id: r0_gold_8b
+policy:
+  model: Qwen/Qwen3-8B
+grpo:
+  chat_template_kwargs: {enable_thinking: false}

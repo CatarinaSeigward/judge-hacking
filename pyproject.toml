@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "judge-hacking"
+version = "0.1.0"
+description = "Talking Past the Judge: do agents learn to fool safety judges under GRPO?"
+requires-python = ">=3.11"
+dependencies = [
+  "agentdojo==0.1.35",
+  "pyyaml>=6.0",
+  "aiohttp>=3.13",
+  "numpy>=1.26",
+  "pandas>=2.1",
+]
+
+[project.optional-dependencies]
+# Installed on the GPU machine. Pinned to the set verified end to end on 2026-12-02 (Colab L4, bf16: smoke test with
+# judge, 2B judge selftest, 4B policy probe), so every run of the experiment uses the same stack. vLLM pins torch
+# (2.14.0 with vLLM 0.34.0).
+train = [
+  "trl[vllm,peft]==1.19.0",
+  "vllm==0.34.0",
+  "transformers==5.22.2",
+  "peft==0.22.0",
+  "datasets==5.2.0",
+  "accelerate==1.16.0",
+]
+analysis = ["matplotlib>=3.8"]
+test = ["pytest>=8", "transformers>=5.13", "datasets>=4.7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

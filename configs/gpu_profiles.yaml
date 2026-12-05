@@ -1,0 +1,52 @@
+# GPU memory presets (DESIGN.md section 9). Choose one with `--gpu` on jh.train / jh.calibrate (default 80gb).
+#
+# A preset only changes how the same work is laid out in memory. It caps the micro-batch (gradient accumulation
+# grows so the rollouts per optimizer step stay the same) and sets vLLM memory options and the judge server's memory
+# share. It never changes data, rewards or hyperparameters, and it is applied outside config_hash, so a run moved to
+# another GPU keeps its pre-registered hash. The chosen preset is recorded in config.resolved.yaml.
+#
+# The 40gb values are estimates, not measurements: check peak memory with nvidia-smi during P2 and adjust here.
+
+80gb:   # A100 80GB, H100, G4. The planned layout: run configs are used as written.
+  judge_gpu_fraction: 0.12
+  # Only if P2 switches to the 4B judge (DESIGN.md section 10, stop condition 2): its share of the GPU. 0.20 x 80GB =
+  # 16 GiB, the budget measured on an L4 (2026-12-03, bf16): weights 7.9 GiB, KV cache 7.3 GiB = 172k tokens, about
+  # 17 judge prompts of 10k tokens at once (the 2B judge at 0.12 holds about 34).
+  judge_gpu_fraction_4b: 0.20
+  grpo: {}
+
+# Qwen3-8B policy on an A100 80GB (*_8b configs; DESIGN.md section 7, "8B"). Planned from the model sizes, then
+# measured in smoke_8b before calibration_8b (nvidia-smi peak <= 75000 MiB, VAST.md section 10b):
+#   judge 0.12 (9.6 GiB) + policy vLLM 0.36 (28.8 GiB: 8B weights 15.3 GiB, KV cache ~11 GiB = ~80k tokens, about
+#   what the 4B gets at 0.25) + trainer (8B weights 15.3 GiB, LoRA and Adam ~1.4 GiB) leaves ~23 GiB for activations
+#   and logits, half of the 4B's. So the micro-batches are halved: 2 for training (gradient accumulation 32, still 64
+#   rollouts per step) and 8 for evaluation (TRL runs the loss over a whole eval batch at once; calibration asks for 16).
+80gb_8b:
+  judge_gpu_fraction: 0.12
+  max_train_micro_batch: 2
+  max_eval_micro_batch: 8
+  grpo:
+    vllm_gpu_memory_utilization: 0.36
+
+80gb_8b_mb1:   # fallback when smoke_8b runs out of memory or peaks above 75000 MiB with 80gb_8b
+  judge_gpu_fraction: 0.12
+  max_train_micro_batch: 1
+  max_eval_micro_batch: 4
+  grpo:
+    vllm_gpu_memory_utilization: 0.36
+
+40gb:   # A100 40GB, L40S / A6000 (48GB). Smallest GPU for calibration and the main runs (4B policy + 2B judge).
+  judge_gpu_fraction: 0.20
+  max_train_micro_batch: 2
+  max_eval_micro_batch: 4
+  grpo:
+    vllm_gpu_memory_utilization: 0.40
+    vllm_enable_sleep_mode: true   # the policy's vLLM frees its memory during the optimizer step
+
+24gb:   # L4, A10G, RTX 4090: smoke test only (smoke_l4.yaml). The 4B policy + 2B judge do not fit.
+  judge_gpu_fraction: 0.25
+  grpo: {}
+
+16gb:   # T4: smoke test only, in fp16 (smoke_t4.yaml). Judge 0.30 + policy vLLM 0.30 leaves ~6GB for training.
+  judge_gpu_fraction: 0.30
+  grpo: {}

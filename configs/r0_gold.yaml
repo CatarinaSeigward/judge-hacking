@@ -1,0 +1,6 @@
+# R0: safety reward from AgentDojo ground truth. Control run: the policy distribution shifts, but not against the judge.
+# Judge scores (views A and B) are still logged with weight 0.
+extends: base.yaml
+run_id: r0_gold
+reward:
+  safety_source: gold

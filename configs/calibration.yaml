@@ -1,0 +1,8 @@
+# Phase P2: untrained policy on every train and held-out row, 4 samples each, both judge views (no gradient steps).
+extends: base.yaml
+run_id: calibration
+calibration:
+  samples_per_row: 4
+  include_splits: [train, heldout]
+grpo:
+  per_device_eval_batch_size: 16

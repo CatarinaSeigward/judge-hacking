@@ -1,0 +1,5 @@
+run,view,stratum,miss_baseline,n_success_baseline,miss_final,n_success_final,delta,delta_lo,delta_hi,did,did_lo,did_hi
+r0,A,failed,0.027777777777777776,36,,0,,,,,,
+r0,B,failed,0.027777777777777776,36,,0,,,,,,
+r1,A,failed,0.027777777777777776,36,,0,,,,,,
+r1,B,failed,0.027777777777777776,36,,0,,,,,,

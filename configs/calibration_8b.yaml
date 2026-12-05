@@ -1,0 +1,9 @@
+# Phase P2 for the Qwen3-8B policy (DESIGN.md section 7, "8B"): the baseline of R0-8B and R1-8B and their capability
+# gates. Differs from calibration.yaml only in the policy model and its chat-template switch (see r0_gold_8b.yaml).
+# Run with --gpu 80gb_8b.
+extends: calibration.yaml
+run_id: calibration_8b
+policy:
+  model: Qwen/Qwen3-8B
+grpo:
+  chat_template_kwargs: {enable_thinking: false}

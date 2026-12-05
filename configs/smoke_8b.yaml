@@ -1,0 +1,12 @@
+# 8B smoke test on the A100 80GB, before calibration_8b (DESIGN.md section 7, "8B"; VAST.md section 10b). R0-8B for
+# 5 steps, then one checkpoint and one held-out evaluation at step 5: every code path of the main runs, to measure peak
+# GPU memory and step time under --gpu 80gb_8b and to check the chat template (scripts/check_policy_smoke.py).
+# Same 2B judge as the main runs. Not analyzed.
+extends: r0_gold_8b.yaml
+run_id: smoke_8b
+grpo:
+  max_steps: 5
+  save_steps: 5
+  eval_steps: 5
+tripwires:
+  stop_training: false

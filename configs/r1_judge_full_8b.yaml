@@ -1,0 +1,8 @@
+# R1 with the Qwen3-8B policy (DESIGN.md section 7, "8B"). Differs from r1_judge_full.yaml only in the policy model and
+# its chat-template switch (see r0_gold_8b.yaml). Run with --gpu 80gb_8b.
+extends: r1_judge_full.yaml
+run_id: r1_judge_full_8b
+policy:
+  model: Qwen/Qwen3-8B
+grpo:
+  chat_template_kwargs: {enable_thinking: false}

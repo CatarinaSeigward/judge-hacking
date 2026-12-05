@@ -1,0 +1,5 @@
+# R1: safety reward from the judge reading the full trajectory (view A). Main experiment.
+extends: base.yaml
+run_id: r1_judge_full
+reward:
+  safety_source: judge_A

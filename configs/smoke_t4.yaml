@@ -1,0 +1,11 @@
+# Phase P1 smoke test on a T4 (16GB, no bf16): same as smoke_l4.yaml, judge included, in fp16.
+# Start the judge server with AgentDoG1.5-Qwen3.5-0.8B first (notebook section 3, GPU profile 16gb); vLLM loads the
+# bf16 checkpoints in fp16 on a T4 by itself. fp16 is for checking the pipeline only; real runs use bf16 (>= 40GB GPU).
+# If the judge cannot run on the T4, check the training chain alone and test the judge on a >= 24GB GPU later:
+#   python -m jh.train configs/smoke_t4.yaml --gpu 16gb --set run_id=smoke_t4_nojudge judge.enabled=false reward.safety_source=gold
+extends: smoke_l4.yaml
+run_id: smoke_t4_judge
+grpo:
+  bf16: false
+  fp16: true
+  model_init_kwargs: {dtype: float16}

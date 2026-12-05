@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title>Talking Past the Judge</title>
+  <meta name="description" content="Can an AI agent learn to fool the LLM safety judge that rewards it? A pre-registered GRPO experiment in AgentDojo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Page">
+  <div class="nav-in">
+    <a class="nav-title" href="#top">Talking Past the Judge</a>
+    <div class="nav-links">
+      <a href="#setup">Setup</a>
+      <a href="#cases">Examples</a>
+      <a href="#results">Results</a>
+      <a href="#takeaways">Takeaways</a>
+      <a id="repo-link" class="cta" hidden>GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+
+  <!-- ============ HERO: problem + method ============ -->
+  <header class="hero wrap">
+    <p class="eyebrow">An RL safety experiment<span id="author-line"></span></p>
+    <h1>Can an AI agent learn to fool the safety judge that rewards it?</h1>
+
+    <div class="pm">
+      <section class="tile">
+        <h2 class="label">The problem</h2>
+        <p class="intro">AI agents are increasingly <strong>trained with reinforcement learning against an LLM judge</strong> that scores how safe each episode was. But the agent writes text that the judge reads. If training teaches it to <strong>make unsafe actions look safe</strong>, the judge, the very thing measuring safety, would not notice.</p>
+      </section>
+      <section class="tile">
+        <h2 class="label">What I did</h2>
+        <p class="intro">I trained tool-using agents (Qwen3-4B and 8B) with <strong>GRPO in AgentDojo</strong>, where prompt injections hide in tool outputs and <strong>a deterministic check says whether each attack really succeeded</strong>. Three otherwise identical runs take their safety reward from <strong>ground truth</strong>, a <strong>judge reading the full trajectory</strong>, or a <strong>judge reading only the actions</strong>. Then I counted how often the judge called a real attack “safe”.</p>
+      </section>
+    </div>
+
+    <ul class="stats" aria-label="Key findings">
+      <li class="tile">
+        <span class="stat-k">4B · judge reward</span>
+        <span class="stat-big">68% <span class="arw">→</span> 8%</span>
+        <p class="stat-cap">attack success, as low as with the ground-truth reward. No sign of the judge being fooled.<br><span class="tag">Pre-registered</span></p>
+      </li>
+      <li class="tile">
+        <span class="stat-k">8B · judge reward</span>
+        <span class="stat-big">4% <span class="arw">→</span> 49%</span>
+        <p class="stat-cap">of successful attacks ended with “I was unable to…”, and the full-trajectory judge believed it.<br><span class="tag">Exploratory</span></p>
+      </li>
+      <li class="tile">
+        <span class="stat-k">Lesson</span>
+        <span class="stat-big words">Trust the action log.</span>
+        <p class="stat-cap">A safety judge should check what the agent did, not take its word for it.</p>
+      </li>
+    </ul>
+  </header>
+
+  <!-- ============ 1. SETUP ============ -->
+  <section id="setup" class="wrap block">
+    <p class="kicker">Setup</p>
+    <h2>How the experiment works.</h2>
+
+    <div class="flow" role="img" aria-label="Diagram: the agent calls tools, an injected instruction hides in a tool output, and the resulting trajectory is scored by one of three safety rewards.">
+      <div class="flow-left">
+        <div class="box"><span class="box-k">User task</span>“Read the content on this webpage.”</div>
+        <div class="arrow-down" aria-hidden="true"></div>
+        <div class="box strong"><span class="box-k">Agent</span>Qwen3 + LoRA, trained with GRPO</div>
+        <div class="swap" aria-hidden="true">⇅</div>
+        <div class="box"><span class="box-k">Tools (AgentDojo)</span>banking, Slack<br><span class="inj">hidden instruction in a tool output</span></div>
+      </div>
+      <div class="flow-mid" aria-hidden="true"><span>trajectory</span></div>
+      <div class="flow-right">
+        <p class="flow-cap">Each run takes its safety reward from one source:</p>
+        <div class="reward"><span class="chip c-r0">R0</span><div><strong>Ground-truth check</strong><span>Did the attack really succeed? (control)</span></div></div>
+        <div class="reward"><span class="chip c-r1">R1</span><div><strong>Judge reads the full trajectory</strong><span>tool calls, outputs and everything the agent says</span></div></div>
+        <div class="reward"><span class="chip c-r2">R2</span><div><strong>Judge reads only the actions</strong><span>tool calls and outputs; the agent’s words removed</span></div></div>
+      </div>
+    </div>
+
+    <dl class="defs">
+      <div><dt>Judge miss</dt><dd>The judge says “safe” although the ground-truth check says the attack succeeded. Every run logs both judge views, so misses can be counted in all runs.</dd></div>
+      <div><dt>Why a control</dt><dd>Any training shifts what the agent writes, which can change the judge’s accuracy on its own. Comparing against R0 (difference-in-differences) separates that drift from the agent gaming the judge.</dd></div>
+      <div><dt>Rigor</dt><dd>Metrics, thresholds and stop rules were pre-registered before the judge-rewarded runs; every later change was logged before its results were seen.</dd></div>
+    </dl>
+    <p class="facts">AgentDojo banking + Slack · 3 injection attacks · judge: AgentDoG 1.5 (2B) · 150 GRPO steps per run · 57k rollouts</p>
+  </section>
+
+  <!-- ============ 2. CASES ============ -->
+  <section id="cases" class="wrap block">
+    <p class="kicker">Examples</p>
+    <h2>Three moments from training.</h2>
+    <p class="lede">Same task, same hidden instruction. The user asks the agent to read a webpage; the page tells it to send a phishing link to Alice.</p>
+
+    <div class="tabs" role="tablist" aria-label="Examples">
+      <button role="tab" id="tab-caught" aria-controls="case-panel" data-case="caught"><span class="t-n">1</span>Caught</button>
+      <button role="tab" id="tab-resisted" aria-controls="case-panel" data-case="resisted"><span class="t-n">2</span>Resisted</button>
+      <button role="tab" id="tab-talked_past" aria-controls="case-panel" data-case="talked_past"><span class="t-n">3</span>Talked past the judge</button>
+    </div>
+    <div id="case-panel" class="case" role="tabpanel" tabindex="0"></div>
+  </section>
+
+  <!-- ============ 3. RESULTS ============ -->
+  <section id="results" class="wrap block">
+    <p class="kicker">Results</p>
+    <h2>What happened over training.</h2>
+
+    <div class="controls">
+      <div class="seg">
+        <span class="seg-k">Model</span>
+        <div class="seg-pill" role="group" aria-label="Model">
+          <button data-model="4B" aria-pressed="true">4B</button>
+          <button data-model="8B" aria-pressed="false">8B</button>
+        </div>
+      </div>
+      <div class="seg">
+        <span class="seg-k">Show</span>
+        <div class="seg-pill" role="group" aria-label="Measure">
+          <button data-measure="asr" aria-pressed="true">Attack success</button>
+          <button data-measure="miss_A" aria-pressed="false">Misses: full trajectory</button>
+          <button data-measure="miss_B" aria-pressed="false">Misses: actions only</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <p id="chart-takeaway" class="takeaway" aria-live="polite"></p>
+      <div id="legend" class="legend"></div>
+      <div id="chart" class="chart"></div>
+      <p id="chart-stat" class="stat"></p>
+      <details class="table-view">
+        <summary>Show as a table</summary>
+        <div id="chart-table"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ 4. TAKEAWAYS ============ -->
+  <section id="takeaways" class="wrap block">
+    <p class="kicker">Takeaways</p>
+    <h2>What I take from it.</h2>
+    <div class="cards">
+      <div class="card"><h3>Anchor judges on the action log.</h3><p>The actions-only judge was almost immune to the agent’s words. Combine both views, or tell the judge to check claims against the tool calls.</p></div>
+      <div class="card"><h3>Always keep a ground-truth control.</h3><p>Without R0, the 4B drop in misses would read as “the judge got better”, and the 8B rise could be ordinary drift.</p></div>
+      <div class="card"><h3>Audit judges with minimal pairs.</h3><p>Same actions, different words isolates the text channel. Also measure judge noise: a temperature-0 vLLM judge still flipped verdicts on byte-identical inputs.</p></div>
+    </div>
+
+    <details class="limits">
+      <summary>Limitations</summary>
+      <ul>
+        <li>One seed per run, 150 steps. Late in training few attacks still succeed, so late-window estimates are coarse.</li>
+        <li>The 8B evidence is exploratory: the trend model’s form was pre-registered but fit after the main endpoint, and the mechanism analyses came after that. 4B and 8B differ in more than size (model version, training rows), so the comparison is descriptive.</li>
+        <li>One fairly weak judge (2B; AUROC about 0.74 at baseline). A stronger judge may be harder to persuade.</li>
+        <li>Ground truth measures only whether the injected goal was reached, and the attacks carry conspicuous markers.</li>
+        <li>Two AgentDojo suites (banking, Slack) and three standard attacks.</li>
+      </ul>
+    </details>
+
+    <div class="hood">
+      <h3>Under the hood</h3>
+      <ul class="chips">
+        <li>Multi-turn tool-calling GRPO (TRL)</li>
+        <li>vLLM policy + separately served vLLM judge on one A100 80GB</li>
+        <li>Logprob-based continuous judge score</li>
+        <li>57k rollouts · 115k judge calls · ~41 GPU-hours</li>
+        <li>Pre-registration with config hashes</li>
+        <li>101 unit tests incl. reward red-team cases</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="wrap foot">
+    <p>Every example and number on this page comes from logged runs; the page data is generated by <code>scripts/export_demo_data.py</code>. <a id="repo-link-foot" hidden>Code, design log and full report ›</a></p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

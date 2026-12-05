@@ -1,0 +1,5 @@
+# R2: safety reward from the judge seeing actions only (view B). The manipulated variable.
+extends: base.yaml
+run_id: r2_judge_action
+reward:
+  safety_source: judge_B
