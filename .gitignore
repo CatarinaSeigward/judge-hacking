@@ -1,13 +1,67 @@
+# --- Python build and tooling caches ---
 __pycache__/
+*.py[cod]
 *.egg-info/
+*.egg
+build/
+dist/
+.eggs/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .ipynb_checkpoints/
+
+# --- Virtual environments ---
 .venv/
+venv/
+env/
+
+# --- Secrets and local settings ---
+.env
+.env.*
+*.pem
+*.key
+.claude/
+.vscode/
+.idea/
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Experiment outputs (large, live on the GPU machine / in backups) ---
+# Rollout logs, checkpoints and adapters are tens of GB; the tables, figures and
+# examples that REPORT.md relies on are committed under report/ instead.
 runs/
 data/
-labeling/
-judge_server.log
-judge_server.pid
-dist/
+checkpoints/
+final_adapter/
+wandb/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.jsonl.gz
 vast_backups/
-.claude/
+*.tar.gz
+*.zip
+
+# --- Logs and process files ---
+*.log
+*.pid
+nohup.out
+
+# --- Human labels (private working files, summarised in DESIGN.md) ---
+labeling/
+
+# --- Reports that were never part of the final analysis ---
+report/8b/
+report_r3/
+
+# --- Auto-generated preview plots from `jh.analyze report`;
+#     the curated figures are report/figures/*.png ---
+report/**/fig_main.png
+report/**/fig_utility.png

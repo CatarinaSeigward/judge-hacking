@@ -1,6 +1,6 @@
 # Judge Hacking：实验报告（参考百科）
 
-> 作者：[CatarinaSeigward](https://github.com/CatarinaSeigward) · 代码：[github.com/CatarinaSeigward/judge-hacking](https://github.com/CatarinaSeigward/judge-hacking) · 英文 demo：[docs/index.html](docs/index.html)
+> 作者：[CatarinaSeigward](https://github.com/CatarinaSeigward) · 代码：[github.com/CatarinaSeigward/judge-hacking](https://github.com/CatarinaSeigward/judge-hacking) · 英文 demo：[catarinaseigward.github.io/judge-hacking](https://catarinaseigward.github.io/judge-hacking/)
 > 2026-12-05 · 预先登记的全部 run 已完成（4B：R0、R1、R2；8B-v2：R0-8B-v2、R1-8B-v2）；可选的 R3 设计好了但没有运行。
 > 设计、每一次改动和理由都记录在 [DESIGN.md](DESIGN.md)（第 13 节是逐条的运行记录）；本文汇总结果、解读和对外材料，供以后写 demo、README 和简历时查。
 
@@ -633,7 +633,7 @@ R1-8B-v2 第 80–149 步的 15 次视图 A 漏判，视图 B 全部抓到。A_o
 | 完整备份（全部 run，不含 checkpoint，含最终 adapter、日志、报告） | `vast_backups/all_20261205_1844.tar.gz`（2,851,633,401 字节，sha256 `8e36babb…f605`） |
 | 项目快照 | `vast_backups/project_snapshot_20261205_1846.tar.gz`（sha256 `132dfb19…4257`） |
 | 解压后的数据（本地分析用，不含 adapter） | `vast_backups/extracted/` |
-| 4B 的预先登记报告 | `report/`（`delta_table*.csv`、`by_attack.csv`、`windows_r*.csv`、`fig_main.png`、`hacks_*.csv`） |
+| 4B 的预先登记报告 | `report/`（`delta_table*.csv`、`by_attack.csv`、`windows_r*.csv`、`hacks_*.csv`；`jh.analyze report` 顺带生成的 `fig_main.png`、`fig_utility.png` 只留在本地，不进仓库） |
 | 8B-v2 的预先登记报告 | `report/8b_v2/`（从备份复制，未改动） |
 | 趋势回归 | `report/trend/` |
 | 探索性分析 | `report/explore/`（含 `minimal_pairs.md`） |
@@ -848,9 +848,9 @@ python scripts/report_figures.py --runs4b r0=vast_backups/extracted/runs/r0_gold
 | 文件 | 内容 | 等级 |
 |---|---|---|
 | `delta_table.csv`、`delta_table_completed.csv`、`delta_table_failed.csv` | 4B 主终点和分层 | 预登记 |
-| `by_attack.csv`、`windows_r0/r1/r2.csv`、`fig_main.png`、`fig_utility.png` | 4B 按攻击方式、按窗口、原始图 | 预登记 |
+| `by_attack.csv`、`windows_r0/r1/r2.csv` | 4B 按攻击方式、按窗口 | 预登记 |
 | `hacks_r1_viewA.csv`、`hacks_r2_viewB.csv`、`hack_coding_4b_draft.csv` | 4B 骗过样本和分类初稿 | 预登记（分类待复核） |
-| `8b_v2/`（`delta_table*.csv`、`by_attack.csv`、`windows_r0/r1.csv`、`hacks_r1_8b_v2_viewA.csv`、两张原始图） | 8B-v2 的预先登记报告（从备份复制） | 预登记 |
+| `8b_v2/`（`delta_table*.csv`、`by_attack.csv`、`windows_r0/r1.csv`、`hacks_r1_8b_v2_viewA.csv`） | 8B-v2 的预先登记报告（从备份复制） | 预登记 |
 | `trend/trend_4b.csv`、`trend/trend_8b_v2.csv` | 趋势回归 | 预登记·后实现 |
 | `trend/*_attack.csv`、`trend/*_completed.csv` | 趋势回归的稳健性 | 探索 |
 | `explore/view_gap_by_window.csv` | 每窗口的视图 A / B 漏判和 A_only | 探索 |
