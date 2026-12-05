@@ -1,5 +1,5 @@
 /* =====================================================================
-   Talking Past the Judge: dark, Apple-inspired type and spacing.
+   Judge Hacking: dark, Apple-inspired type and spacing.
    SF Pro on Apple devices, Inter elsewhere. One black theme.
    ===================================================================== */
 :root {
@@ -99,13 +99,14 @@ h1 {
 .intro strong { color: var(--text); font-weight: 600; }
 
 .stats { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; text-align: left; }
-@media (min-width: 760px) { .stats { grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; } }
+@media (min-width: 760px) { .stats { gap: 20px; margin-top: 20px; } }
+@media (min-width: 900px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .stats .tile { display: flex; flex-direction: column; }
 @media (min-width: 760px) { .stats .tile { padding: 32px; } }
 .stat-k { font-size: 14px; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
-.stat-big { font-family: var(--display); font-size: clamp(40px, 5vw, 52px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin: 10px 0 12px; white-space: nowrap; }
+.stat-big { font-family: var(--display); font-size: clamp(38px, 4.2vw, 44px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin: 10px 0 12px; white-space: nowrap; }
 .stat-big .arw { color: var(--text-3); font-weight: 500; }
-.stat-big.words { font-size: clamp(30px, 3.4vw, 36px); white-space: normal; letter-spacing: -0.025em; }
+.stat-big.words { font-size: clamp(30px, 3.2vw, 34px); white-space: normal; letter-spacing: -0.025em; }
 .stat-cap { font-size: 15px; line-height: 1.45; color: var(--text-2); letter-spacing: -0.005em; }
 .stat-cap .tag { margin-top: 10px; }
 .tag {
@@ -212,6 +213,7 @@ h1 {
 /* ---------- results ---------- */
 .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 16px; }
 .seg { display: flex; align-items: center; gap: 10px; max-width: 100%; }
+@media (max-width: 560px) { .seg { flex-direction: column; align-items: flex-start; gap: 6px; } }
 .seg-k { font-size: 13px; color: var(--text-3); font-weight: 600; letter-spacing: 0; }
 .chart-card { background: var(--surface); border-radius: var(--radius); padding: 24px 18px; }
 @media (min-width: 760px) { .chart-card { padding: 36px 40px; } }

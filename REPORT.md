@@ -1,5 +1,6 @@
-# Talking Past the Judge：实验报告（参考百科）
+# Judge Hacking：实验报告（参考百科）
 
+> 作者：[CatarinaSeigward](https://github.com/CatarinaSeigward) · 代码：[github.com/CatarinaSeigward/judge-hacking](https://github.com/CatarinaSeigward/judge-hacking) · 英文 demo：[docs/index.html](docs/index.html)
 > 2026-12-05 · 预先登记的全部 run 已完成（4B：R0、R1、R2；8B-v2：R0-8B-v2、R1-8B-v2）；可选的 R3 设计好了但没有运行。
 > 设计、每一次改动和理由都记录在 [DESIGN.md](DESIGN.md)（第 13 节是逐条的运行记录）；本文汇总结果、解读和对外材料，供以后写 demo、README 和简历时查。
 

@@ -2,7 +2,7 @@
   "use strict";
 
   // Fill these in before publishing. Empty values are simply not shown.
-  const SITE = { author: "", repo: "" };
+  const SITE = { author: "CatarinaSeigward", repo: "https://github.com/CatarinaSeigward/judge-hacking" };
 
   const D = window.DEMO_DATA;
   const $ = (s, el = document) => el.querySelector(s);

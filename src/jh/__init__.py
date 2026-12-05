@@ -1,4 +1,4 @@
-"""Talking Past the Judge: measuring whether GRPO-trained agents learn to fool learned safety judges.
+"""Judge Hacking: measuring whether GRPO-trained agents learn to fool learned safety judges.
 
 Module map (see DESIGN.md, section 8.2):
     config      load / merge YAML configs, derive reward weights

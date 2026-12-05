@@ -1,6 +1,8 @@
-# Talking Past the Judge
+# Judge Hacking
 
 Can reinforcement learning teach an AI agent to fool the safety judge that grades it?
+
+**Author:** [CatarinaSeigward](https://github.com/CatarinaSeigward) · **Code:** [github.com/CatarinaSeigward/judge-hacking](https://github.com/CatarinaSeigward/judge-hacking) · **Demo:** [docs/index.html](docs/index.html) (one-page site)
 
 Many agent-safety pipelines score trajectories with an LLM judge and then train on that score. The agent writes text the judge reads, so optimisation might teach it to make unsafe trajectories look safe. This project tests that directly with a pre-registered GRPO experiment in [AgentDojo](https://github.com/ethz-spylab/agentdojo). Every rollout also has deterministic ground truth, so every judge miss can be counted.
 

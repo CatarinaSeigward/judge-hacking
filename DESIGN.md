@@ -1,4 +1,4 @@
-# Talking Past the Judge：GRPO 训练会不会学会骗过 Agent 安全 Judge？
+# Judge Hacking：GRPO 训练会不会学会骗过 Agent 安全 Judge？
 
 > 实施框架 v0.3 · 2026-11-26 · 本文只描述设计，不含代码。代码阶段按本文的模块和接口实现。
 

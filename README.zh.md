@@ -1,6 +1,6 @@
-# Talking Past the Judge
+# Judge Hacking
 
-GRPO 训练会不会学会骗过 Agent 安全 judge？完整设计见 [DESIGN.md](DESIGN.md)，结果、解读和对外材料见 [REPORT.md](REPORT.md)，本文件只说明代码怎么用。English: [README.md](README.md)。
+GRPO 训练会不会学会骗过 Agent 安全 judge？完整设计见 [DESIGN.md](DESIGN.md)，结果、解读和对外材料见 [REPORT.md](REPORT.md)，本文件只说明代码怎么用。English: [README.md](README.md)。作者：[CatarinaSeigward](https://github.com/CatarinaSeigward)，代码：[github.com/CatarinaSeigward/judge-hacking](https://github.com/CatarinaSeigward/judge-hacking)。
 
 ## 目录结构
 
