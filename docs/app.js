@@ -381,6 +381,9 @@
       if (a.dataset.nav === page) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    // on narrow screens the chapter bar scrolls sideways: keep the current chapter in view
+    const bar = $(".chapbar"), cur = $(`.chapbar [data-nav="${page}"]`);
+    if (bar && cur) bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
     const ch = CHAPTERS.find((c) => c.id === page);
     document.title = ch ? `${ch.name} · Judge Hacking` : "Judge Hacking";
     window.scrollTo({ top: 0, behavior: "instant" });

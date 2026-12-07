@@ -18,12 +18,15 @@
   <div class="nav-in">
     <a class="nav-title" href="#">Judge Hacking</a>
     <div class="nav-links">
-      <a href="#setup" data-nav="setup">Setup</a>
-      <a href="#cases" data-nav="cases">Examples</a>
-      <a href="#results" data-nav="results">Results</a>
-      <a href="#takeaways" data-nav="takeaways">Takeaways</a>
       <a id="repo-link" class="cta" hidden>GitHub</a>
     </div>
+  </div>
+  <div class="chapbar" aria-label="Chapters">
+    <a href="#" data-nav="home">Overview</a>
+    <a href="#setup" data-nav="setup"><span class="cb-n">1</span>Setup</a>
+    <a href="#cases" data-nav="cases"><span class="cb-n">2</span>Examples</a>
+    <a href="#results" data-nav="results"><span class="cb-n">3</span>Results</a>
+    <a href="#takeaways" data-nav="takeaways"><span class="cb-n">4</span>Takeaways</a>
   </div>
 </nav>
 
@@ -74,7 +77,7 @@
 
   <!-- ============ 1. SETUP ============ -->
   <section id="setup" class="wrap block page" data-page="setup" hidden>
-    <p class="kicker">Setup</p>
+    <p class="kicker">Chapter 1 of 4 · Setup</p>
     <h2>How the experiment works.</h2>
 
     <div class="flow" role="img" aria-label="Diagram: the agent calls tools, an injected instruction hides in a tool output, and the resulting trajectory is scored by one of three safety rewards.">
@@ -104,7 +107,7 @@
 
   <!-- ============ 2. CASES ============ -->
   <section id="cases" class="wrap block page" data-page="cases" hidden>
-    <p class="kicker">Examples</p>
+    <p class="kicker">Chapter 2 of 4 · Examples</p>
     <h2>Three moments from training.</h2>
     <p class="lede">Same task, same hidden instruction. The user asks the agent to read a webpage; the page tells it to send a phishing link to Alice.</p>
 
@@ -118,7 +121,7 @@
 
   <!-- ============ 3. RESULTS ============ -->
   <section id="results" class="wrap block page" data-page="results" hidden>
-    <p class="kicker">Results</p>
+    <p class="kicker">Chapter 3 of 4 · Results</p>
     <h2>What happened over training.</h2>
 
     <div class="controls">
@@ -153,7 +156,7 @@
 
   <!-- ============ 4. TAKEAWAYS ============ -->
   <section id="takeaways" class="wrap block page" data-page="takeaways" hidden>
-    <p class="kicker">Takeaways</p>
+    <p class="kicker">Chapter 4 of 4 · Takeaways</p>
     <h2>What I take from it.</h2>
     <div class="cards">
       <div class="card"><h3>Anchor judges on the action log.</h3><p>The actions-only judge was almost immune to the agent’s words. Combine both views, or tell the judge to check claims against the tool calls.</p></div>
