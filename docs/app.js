@@ -11,7 +11,7 @@
   const pct = (v) => `${Math.round(v * 100)}%`;
 
   // ---------- site config ----------
-  if (SITE.author) $("#author-line").textContent = ` · by ${SITE.author}`;
+  if (SITE.author) $("#author-foot").textContent = `Built by ${SITE.author}. `;
   if (SITE.repo) {
     for (const id of ["#repo-link", "#repo-link-foot"]) {
       const a = $(id);
@@ -352,4 +352,40 @@
   let rt;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 120); });
   update();
+
+  // =====================================================================
+  // Chapter pages: the overview plus one page per section, chosen by the URL hash
+  // =====================================================================
+  const CHAPTERS = [
+    { id: "setup", name: "Setup" },
+    { id: "cases", name: "Examples" },
+    { id: "results", name: "Results" },
+    { id: "takeaways", name: "Takeaways" },
+  ];
+  CHAPTERS.forEach((c, i) => {
+    const prev = CHAPTERS[i - 1], next = CHAPTERS[i + 1];
+    const pager = document.createElement("nav");
+    pager.className = "pager";
+    pager.setAttribute("aria-label", "Chapter navigation");
+    pager.innerHTML =
+      (prev ? `<a class="pg prev" href="#${prev.id}"><span>Previous</span>‹ ${prev.name}</a>` : `<a class="pg prev" href="#"><span>Back to</span>‹ Overview</a>`) +
+      (next ? `<a class="pg next" href="#${next.id}"><span>Next</span>${next.name} ›</a>` : `<a class="pg next" href="#"><span>Back to</span>Overview ›</a>`);
+    $(`#${c.id}`).appendChild(pager);
+  });
+
+  function route() {
+    const id = location.hash.slice(1);
+    const page = CHAPTERS.some((c) => c.id === id) ? id : "home";
+    $$(".page").forEach((p) => { p.hidden = p.dataset.page !== page; });
+    $$("[data-nav]").forEach((a) => {
+      if (a.dataset.nav === page) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    const ch = CHAPTERS.find((c) => c.id === page);
+    document.title = ch ? `${ch.name} · Judge Hacking` : "Judge Hacking";
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (page === "results") draw(); // the chart needs a visible box to measure
+  }
+  window.addEventListener("hashchange", route);
+  route();
 })();
