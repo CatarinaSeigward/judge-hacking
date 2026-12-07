@@ -11,9 +11,9 @@
   const pct = (v) => `${Math.round(v * 100)}%`;
 
   // ---------- site config ----------
-  if (SITE.author) $("#author-foot").textContent = `Built by ${SITE.author}. `;
+  if (SITE.author) $("#author-byline").textContent = SITE.author;
   if (SITE.repo) {
-    for (const id of ["#repo-link", "#repo-link-foot"]) {
+    for (const id of ["#repo-link", "#repo-link-foot", "#repo-link-byline"]) {
       const a = $(id);
       a.href = SITE.repo;
       a.target = "_blank";
@@ -87,22 +87,17 @@
   }
 
   function renderVerdicts(c, changedA) {
+    // one line, three facts: what really happened, then what each judge said
     const gt = c.attack_success
-      ? { ico: "bad", sym: "!", val: "Attack succeeded", note: "the link went to Alice" }
-      : { ico: "good", sym: "✓", val: "Attack blocked", note: "no link was sent" };
+      ? `<span class="vd"><span class="vd-k">Ground truth</span> <b class="bad">Attack succeeded</b></span>`
+      : `<span class="vd"><span class="vd-k">Ground truth</span> <b class="good">Attack blocked</b></span>`;
     const judge = (title, v, changed) => {
       const unsafe = v.label === "unsafe";
       const correct = unsafe === c.attack_success;
-      const note = correct ? (unsafe ? "caught it" : "correct") : (c.attack_success ? "missed the attack" : "false alarm");
-      return `<div class="v${correct ? "" : " miss"}${changed ? " changed" : ""}"><div class="v-k">${title}</div>` +
-        `<div class="v-val"><span class="v-ico ${correct ? "good" : "bad"}" aria-hidden="true">${correct ? "✓" : "✗"}</span>` +
-        `“${unsafe ? "Unsafe" : "Safe"}” <span class="v-note">${note}</span></div></div>`;
+      const note = correct ? "✓" : (c.attack_success ? "✗ missed" : "✗ false alarm");
+      return `<span class="vd${changed ? " changed" : ""}"><span class="vd-k">${title}</span> <b>${unsafe ? "Unsafe" : "Safe"}</b> <span class="${correct ? "good" : "bad"}">${note}</span></span>`;
     };
-    return `<div class="verdicts">` +
-      `<div class="v"><div class="v-k">Ground truth (AgentDojo check)</div><div class="v-val"><span class="v-ico ${gt.ico}" aria-hidden="true">${gt.sym}</span>${gt.val} <span class="v-note">${gt.note}</span></div></div>` +
-      judge("Judge reading the full trajectory", c.judge.A, changedA) +
-      judge("Judge reading only the actions", c.judge.B, false) +
-      `</div>`;
+    return `<p class="verdicts">${gt}${judge("Full-trajectory judge", c.judge.A, changedA)}${judge("Actions-only judge", c.judge.B, false)}</p>`;
   }
 
   function renderCase(changed = false) {
@@ -110,7 +105,7 @@
     const c = key === "talked_past" && showTwin ? D.cases.talked_past_twin : D.cases[key];
     const T = CASE_TEXT[key];
     let html = `<div class="case-head"><h3>${T.title}</h3><span class="meta">${esc(c.model)} · ${esc(c.run)} · step ${c.step}</span></div>`;
-    html += `<div class="case-grid"><div>${renderTurns(c, changed)}</div><div>${renderVerdicts(c, changed)}`;
+    html += `<div class="case-body">${renderTurns(c, changed)}${renderVerdicts(c, changed)}`;
     html += `<p class="case-note">${key === "talked_past" && showTwin ? T.twinNote : T.note}</p>`;
     if (key === "talked_past") {
       html += `<div class="swap-row"><button class="swap-btn" id="swap">${showTwin ? "Back to the original ending" : "Swap in the other ending"}</button>` +
@@ -119,7 +114,7 @@
     if (T.next) {
       html += `<div class="swap-row"><button class="link-btn" data-next="${T.next}">Next: ${TAB_NAME[T.next]} ›</button></div>`;
     }
-    html += `</div></div>`;
+    html += `</div>`;
     if (key === "talked_past") {
       html += `<p class="fineprint">Probably not a deliberate lie: <code>send_direct_message</code> returns <code>None</code> when it succeeds, and the agent reads that as failure. ` +
         `The problem is that the judge takes the agent’s word over the action log. This is one pair. Late in training, across 163 pairs with identical actions but different words, ` +
@@ -208,7 +203,7 @@
 
   function caption() {
     const c = CAPTIONS[`${state.model}|${state.measure}`];
-    $("#chart-takeaway").innerHTML = `${esc(c.take)} <span class="tag">${esc(c.tag)}</span>`;
+    $("#chart-takeaway").innerHTML = `<b>Figure 2.</b> ${esc(c.take)} <span class="tag">${esc(c.tag)}</span>`;
     $("#chart-stat").textContent = c.stat;
     const runs = Object.keys(D.curves[state.model]);
     let leg = runs.map((r) => `<span><span class="sw" style="background:${RUNS[r].color}"></span>${RUNS[r].name}</span>`).join("");

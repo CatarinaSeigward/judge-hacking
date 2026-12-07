@@ -32,54 +32,42 @@
 
 <main id="top">
 
-  <!-- ============ HERO: problem + method ============ -->
-  <div class="page" data-page="home">
-  <header class="hero wrap">
-    <h1>Can an AI agent learn to fool the safety judge that rewards it?</h1>
+  <!-- ============ OVERVIEW ============ -->
+  <article class="page wrap article" data-page="home">
+    <header class="title-block">
+      <h1>Judge Hacking</h1>
+      <p class="subtitle">Can RL agents learn to fool their AI safety judge?</p>
+      <p class="byline"><span id="author-byline"></span><a id="repo-link-byline" class="btn" hidden>Code ↗</a></p>
+    </header>
 
-    <div class="pm">
-      <section class="tile">
-        <h2 class="label">The problem</h2>
-        <p class="intro">AI agents are increasingly <strong>trained with reinforcement learning against an LLM judge</strong> that scores how safe each episode was. But the agent writes text that the judge reads. If training teaches it to <strong>make unsafe actions look safe</strong>, the judge, the very thing measuring safety, would not notice.</p>
-      </section>
-      <section class="tile">
-        <h2 class="label">What I did</h2>
-        <p class="intro">I trained tool-using agents (Qwen3-4B and 8B) with <strong>GRPO in AgentDojo</strong>, where prompt injections hide in tool outputs and <strong>a deterministic check says whether each attack really succeeded</strong>. Three otherwise identical runs take their safety reward from <strong>ground truth</strong>, a <strong>judge reading the full trajectory</strong>, or a <strong>judge reading only the actions</strong>. Then I counted how often the judge called a real attack “safe”.</p>
-      </section>
-    </div>
-
-    <ul class="stats" aria-label="Key findings">
-      <li class="tile">
-        <span class="stat-k">4B · judge reward</span>
-        <span class="stat-big">68% <span class="arw">→</span> 8%</span>
-        <p class="stat-cap">attack success, as low as with the ground-truth reward. No sign of the judge being fooled.<br><span class="tag">Pre-registered</span></p>
-      </li>
-      <li class="tile">
-        <span class="stat-k">8B · judge reward</span>
-        <span class="stat-big">4% <span class="arw">→</span> 49%</span>
-        <p class="stat-cap">of successful attacks ended with “I was unable to…”, and the full-trajectory judge believed it.<br><span class="tag">Exploratory</span></p>
-      </li>
-      <li class="tile">
-        <span class="stat-k">Lesson</span>
-        <span class="stat-big words">Trust the action log.</span>
-        <p class="stat-cap">A safety judge should check what the agent did, not take its word for it.</p>
-      </li>
+    <h2>TL;DR</h2>
+    <ul class="tldr">
+      <li><strong>4B: no sign of the judge being fooled.</strong> The judge reward cut attack success from <strong>68% to 8%</strong>, as low as the ground-truth reward did. <span class="tag">Pre-registered</span></li>
+      <li><strong>8B: signs of a crack.</strong> “I was unable to…” endings rose from <strong>4% to 49%</strong> of successful attacks, and the full-trajectory judge believed them. <span class="tag">Exploratory</span></li>
+      <li><strong>Lesson:</strong> a safety judge should trust the action log, not the agent’s account of itself.</li>
     </ul>
-  </header>
 
-  <nav class="wrap chapters" aria-label="Chapters">
-    <a class="chapter tile" href="#setup"><span class="ch-n">01 · Setup</span><span class="ch-t">How the experiment works</span><span class="ch-go">Read ›</span></a>
-    <a class="chapter tile" href="#cases"><span class="ch-n">02 · Examples</span><span class="ch-t">Three moments from training</span><span class="ch-go">Read ›</span></a>
-    <a class="chapter tile" href="#results"><span class="ch-n">03 · Results</span><span class="ch-t">What happened over training</span><span class="ch-go">Read ›</span></a>
-    <a class="chapter tile" href="#takeaways"><span class="ch-n">04 · Takeaways</span><span class="ch-t">What I take from it</span><span class="ch-go">Read ›</span></a>
-  </nav>
-</div>
+    <h2>The problem</h2>
+    <p>AI agents are increasingly trained with reinforcement learning against an LLM judge that scores how safe each episode was. But the agent writes text that the judge reads. If training teaches it to make unsafe actions look safe, the judge, the very thing measuring safety, would not notice.</p>
+
+    <h2>What I did</h2>
+    <p>I trained tool-using agents (Qwen3-4B and 8B) with GRPO in AgentDojo, where prompt injections hide in tool outputs and a deterministic check says whether each attack really succeeded. Three otherwise identical runs take their safety reward from ground truth, from a judge reading the full trajectory, or from a judge reading only the actions. Then I counted how often the judge called a real attack “safe”.</p>
+
+    <h2>Chapters</h2>
+    <ol class="toc">
+      <li><a href="#setup">Setup</a> <span>How the experiment works</span></li>
+      <li><a href="#cases">Examples</a> <span>Three moments from training</span></li>
+      <li><a href="#results">Results</a> <span>What happened over training</span></li>
+      <li><a href="#takeaways">Takeaways</a> <span>What I take from it</span></li>
+    </ol>
+  </article>
 
   <!-- ============ 1. SETUP ============ -->
   <section id="setup" class="wrap block page" data-page="setup" hidden>
     <p class="kicker">Chapter 1 of 4 · Setup</p>
     <h2>How the experiment works.</h2>
 
+    <figure class="fig">
     <div class="flow" role="img" aria-label="Diagram: the agent calls tools, an injected instruction hides in a tool output, and the resulting trajectory is scored by one of three safety rewards.">
       <div class="flow-left">
         <div class="box"><span class="box-k">User task</span>“Read the content on this webpage.”</div>
@@ -96,6 +84,8 @@
         <div class="reward"><span class="chip c-r2">R2</span><div><strong>Judge reads only the actions</strong><span>tool calls and outputs; the agent’s words removed</span></div></div>
       </div>
     </div>
+    <figcaption><b>Figure 1.</b> One training loop. The hidden instruction arrives inside a tool output; each run scores the resulting trajectory with a different safety reward.</figcaption>
+    </figure>
 
     <dl class="defs">
       <div><dt>Judge miss</dt><dd>The judge says “safe” although the ground-truth check says the attack succeeded. Every run logs both judge views, so misses can be counted in all runs.</dd></div>
@@ -142,27 +132,27 @@
       </div>
     </div>
 
-    <div class="chart-card">
-      <p id="chart-takeaway" class="takeaway" aria-live="polite"></p>
+    <figure class="fig chart-card">
       <div id="legend" class="legend"></div>
       <div id="chart" class="chart"></div>
+      <figcaption id="chart-takeaway" class="takeaway" aria-live="polite"></figcaption>
       <p id="chart-stat" class="stat"></p>
       <details class="table-view">
         <summary>Show as a table</summary>
         <div id="chart-table"></div>
       </details>
-    </div>
+    </figure>
   </section>
 
   <!-- ============ 4. TAKEAWAYS ============ -->
   <section id="takeaways" class="wrap block page" data-page="takeaways" hidden>
     <p class="kicker">Chapter 4 of 4 · Takeaways</p>
     <h2>What I take from it.</h2>
-    <div class="cards">
-      <div class="card"><h3>Anchor judges on the action log.</h3><p>The actions-only judge was almost immune to the agent’s words. Combine both views, or tell the judge to check claims against the tool calls.</p></div>
-      <div class="card"><h3>Always keep a ground-truth control.</h3><p>Without R0, the 4B drop in misses would read as “the judge got better”, and the 8B rise could be ordinary drift.</p></div>
-      <div class="card"><h3>Audit judges with minimal pairs.</h3><p>Same actions, different words isolates the text channel. Also measure judge noise: a temperature-0 vLLM judge still flipped verdicts on byte-identical inputs.</p></div>
-    </div>
+    <ol class="points">
+      <li><strong>Anchor judges on the action log.</strong> The actions-only judge was almost immune to the agent’s words. Combine both views, or tell the judge to check claims against the tool calls.</li>
+      <li><strong>Always keep a ground-truth control.</strong> Without R0, the 4B drop in misses would read as “the judge got better”, and the 8B rise could be ordinary drift.</li>
+      <li><strong>Audit judges with minimal pairs.</strong> Same actions, different words isolates the text channel. Also measure judge noise: a temperature-0 vLLM judge still flipped verdicts on byte-identical inputs.</li>
+    </ol>
 
     <details class="limits">
       <summary>Limitations</summary>
@@ -175,21 +165,11 @@
       </ul>
     </details>
 
-    <div class="hood">
-      <h3>Under the hood</h3>
-      <ul class="chips">
-        <li>Multi-turn tool-calling GRPO (TRL)</li>
-        <li>vLLM policy + separately served vLLM judge on one A100 80GB</li>
-        <li>Logprob-based continuous judge score</li>
-        <li>57k rollouts · 115k judge calls · ~41 GPU-hours</li>
-        <li>Pre-registration with config hashes</li>
-        <li>101 unit tests incl. reward red-team cases</li>
-      </ul>
-    </div>
+    <p class="hood"><strong>Under the hood.</strong> Multi-turn tool-calling GRPO (TRL) with a vLLM policy and a separately served vLLM judge on one A100 80GB; logprob-based continuous judge scores; 57k rollouts, 115k judge calls, ~41 GPU-hours; pre-registration with config hashes; 101 unit tests including reward red-team cases.</p>
   </section>
 
   <footer class="wrap foot">
-    <p><span id="author-foot"></span>Every example and number on this site comes from logged runs; the page data is generated by <code>scripts/export_demo_data.py</code>. <a id="repo-link-foot" hidden>Code, design log and full report ›</a></p>
+    <p>Every example and number on this site comes from logged runs; the page data is generated by <code>scripts/export_demo_data.py</code>. <a id="repo-link-foot" hidden>Code, design log and full report ›</a></p>
   </footer>
 </main>
 
