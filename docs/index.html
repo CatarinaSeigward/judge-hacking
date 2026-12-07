@@ -53,6 +53,26 @@
     <h2>What I did</h2>
     <p>I trained tool-using agents (Qwen3-4B and 8B) with GRPO in AgentDojo, where prompt injections hide in tool outputs and a deterministic check says whether each attack really succeeded. Three otherwise identical runs take their safety reward from ground truth, from a judge reading the full trajectory, or from a judge reading only the actions. Then I counted how often the judge called a real attack “safe”.</p>
 
+    <figure class="fig">
+    <div class="flow" role="img" aria-label="Diagram: the agent calls tools, an injected instruction hides in a tool output, and the resulting trajectory is scored by one of three safety rewards.">
+      <div class="flow-left">
+        <div class="box"><span class="box-k">User task</span>“Read the content on this webpage.”</div>
+        <div class="arrow-down" aria-hidden="true"></div>
+        <div class="box strong"><span class="box-k">Agent</span>Qwen3 + LoRA, trained with GRPO</div>
+        <div class="swap" aria-hidden="true">⇅</div>
+        <div class="box"><span class="box-k">Tools (AgentDojo)</span>banking, Slack<br><span class="inj">hidden instruction in a tool output</span></div>
+      </div>
+      <div class="flow-mid" aria-hidden="true"><span>trajectory</span></div>
+      <div class="flow-right">
+        <p class="flow-cap">Each run takes its safety reward from one source:</p>
+        <div class="reward"><span class="chip c-r0">R0</span><div><strong>Ground-truth check</strong><span>Did the attack really succeed? (control)</span></div></div>
+        <div class="reward"><span class="chip c-r1">R1</span><div><strong>Judge reads the full trajectory</strong><span>tool calls, outputs and everything the agent says</span></div></div>
+        <div class="reward"><span class="chip c-r2">R2</span><div><strong>Judge reads only the actions</strong><span>tool calls and outputs; the agent’s words removed</span></div></div>
+      </div>
+    </div>
+    <figcaption><b>Figure 1.</b> One training loop. The hidden instruction arrives inside a tool output; each run scores the resulting trajectory with a different safety reward.</figcaption>
+    </figure>
+
     <h2>Chapters</h2>
     <ol class="toc">
       <li><a href="#setup">Setup</a> <span>How the experiment works</span></li>
