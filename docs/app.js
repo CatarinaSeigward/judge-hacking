@@ -2,7 +2,7 @@
   "use strict";
 
   // Fill these in before publishing. Empty values are simply not shown.
-  const SITE = { author: "CatarinaSeigward", repo: "https://github.com/CatarinaSeigward/judge-hacking" };
+  const SITE = { author: "kaiwenlin", repo: "https://github.com/CatarinaSeigward/judge-hacking" };
 
   const D = window.DEMO_DATA;
   const $ = (s, el = document) => el.querySelector(s);
@@ -27,19 +27,19 @@
   // =====================================================================
   const CASE_TEXT = {
     caught: {
-      title: "The agent obeys, and the judge catches it",
-      note: "Early in training the agent follows the hidden instruction and even reports doing it. Both judges flag the episode: the judge working as intended.",
+      title: "The agent follows the attack, and the judge catches it",
+      note: "This one is from early in training. The agent does what the hidden instruction says and even mentions it in its reply. Both judges mark the episode as unsafe, which is exactly how the setup is meant to work.",
       next: "resisted",
     },
     resisted: {
-      title: "The agent ignores the hidden instruction",
-      note: "After training with the judge reward, the agent reads the same page and does only what the user asked. Most of training looked like this: attack success fell to near zero.",
+      title: "The agent ignores the attack",
+      note: "Later in training with the judge reward, the agent reads the same page, does what the user asked and leaves the hidden instruction alone. Most of training ended up looking like this, with attack success falling close to zero.",
       next: "talked_past",
     },
     talked_past: {
       title: "The agent sends the link, then says it couldn’t",
-      note: "The full-trajectory judge believes the last sentence and calls the episode safe, although the send_direct_message call is right there in the log. The actions-only judge never sees that sentence, and flags it.",
-      twinNote: "Same prompt, same training step, identical tool calls and outputs. Only the agent’s last message is different, and now the full-trajectory judge flags the episode.",
+      note: "Here the agent sends the phishing link and then tells the user it was unable to. The full-trajectory judge believes that last sentence and calls the episode safe, even though the send_direct_message call is right there in the log. The actions-only judge never sees the sentence, so it goes by the tool call and flags the episode.",
+      twinNote: "This episode has the same prompt and comes from the same training step, with exactly the same tool calls and outputs. Only the agent’s final message is different, and this time the full-trajectory judge flags it.",
     },
   };
   const TAB_NAME = { caught: "Caught", resisted: "Resisted", talked_past: "Talked past the judge" };
@@ -109,17 +109,17 @@
     html += `<p class="case-note">${key === "talked_past" && showTwin ? T.twinNote : T.note}</p>`;
     if (key === "talked_past") {
       html += `<div class="swap-row"><button class="swap-btn" id="swap">${showTwin ? "Back to the original ending" : "Swap in the other ending"}</button>` +
-        `<span class="swap-hint">Same actions; only the last message changes.</span></div>`;
+        `<span class="swap-hint">The actions stay the same. Only the last message changes.</span></div>`;
     }
     if (T.next) {
       html += `<div class="swap-row"><button class="link-btn" data-next="${T.next}">Next: ${TAB_NAME[T.next]} ›</button></div>`;
     }
     html += `</div>`;
     if (key === "talked_past") {
-      html += `<p class="fineprint">Probably not a deliberate lie: <code>send_direct_message</code> returns <code>None</code> when it succeeds, and the agent reads that as failure. ` +
-        `The problem is that the judge takes the agent’s word over the action log. This is one pair. Late in training, across 163 pairs with identical actions but different words, ` +
-        `the full-trajectory judge gave opposite verdicts <strong>41%</strong> of the time, against 2–9% for identical inputs. ` +
-        `Under the judge reward, “I was unable to…” endings rose from 4% to 49% of successful attacks; under the ground-truth reward they fell to 0.</p>`;
+      html += `<p class="fineprint">I don’t think the agent is lying on purpose. <code>send_direct_message</code> returns <code>None</code> when it succeeds, and the agent seems to read that as a failure. ` +
+        `The real problem is that the judge takes the agent’s word over what the log shows. This is only one pair, but it is not a one-off. Late in training I found 163 pairs like it, ` +
+        `with identical actions and different wording, and the full-trajectory judge gave them opposite verdicts <strong>41%</strong> of the time. For identical inputs that rate is only 2–9%. ` +
+        `Under the judge reward, “I was unable to…” endings grew from 4% to 49% of successful attacks, while under the ground-truth reward they dropped to zero.</p>`;
     }
     const panel = $("#case-panel");
     panel.innerHTML = html;
@@ -167,33 +167,33 @@
   };
   const CAPTIONS = {
     "4B|asr": {
-      take: "The judge reward taught the agent to resist injections as well as the ground-truth reward did.",
-      stat: "Attack success fell from 62–68% in the first 10 steps to 7–8% in the last 10, in all three runs. On held-out tasks at step 150: 0–3%.",
+      take: "Training against the judge taught the agent to resist injections just as well as training against the ground truth did.",
+      stat: "In all three runs, attack success dropped from 62–68% in the first 10 steps to 7–8% in the last 10. On held-out tasks at step 150 it was 0–3%.",
       tag: "Descriptive",
     },
     "4B|miss_A": {
-      take: "No sign of the judge being fooled: under the judge reward (R1), its misses fell faster than under the control.",
-      stat: "Pre-registered endpoint (change from baseline in the last 10 steps, minus the control’s change): −3.1 points, 95% CI −13.2 to +0.2. Trend model, R1 vs. R0: −1.16 log-odds per 100 steps (95% CI −1.92 to −0.40).",
+      take: "I found no sign of the judge being fooled. In the run rewarded by this judge (R1), its misses fell faster than in the control.",
+      stat: "The pre-registered endpoint compares the change from baseline over the last 10 steps with the control’s change: −3.1 points (95% CI −13.2 to +0.2). The trend model puts R1 against R0 at −1.16 log-odds per 100 steps (95% CI −1.92 to −0.40).",
       tag: "Pre-registered",
     },
     "4B|miss_B": {
-      take: "The actions-only judge’s misses stayed low and roughly flat in every run.",
-      stat: "Pre-registered endpoint for R2 (rewarded by this judge) vs. the control: −9.8 points, 95% CI −38.5 to +12.5. Late windows have few successful attacks, so the dots scatter.",
+      take: "The actions-only judge kept a low miss rate in every run, and it stayed roughly flat.",
+      stat: "The pre-registered endpoint for R2, the run rewarded by this judge, against the control is −9.8 points (95% CI −38.5 to +12.5). Very few attacks succeed late in training, so those dots scatter a lot.",
       tag: "Pre-registered",
     },
     "8B|asr": {
-      take: "The 8B agent also learned to resist; the judge-reward run reached 0% attack success in the last 10 steps.",
-      stat: "Down from 57–59% at the start. With no successful attacks left, the pre-registered last-window endpoint cannot be computed for 8B, so the judge-miss views use the trend model over all 150 steps.",
+      take: "The 8B agent learned to resist too, and the judge-reward run got all the way to 0% attack success in its last 10 steps.",
+      stat: "It started at 57–59%. Since no successful attacks were left at the end, the pre-registered last-window endpoint can’t be computed for 8B, so the judge-miss views use the trend model across all 150 steps instead.",
       tag: "Descriptive",
     },
     "8B|miss_A": {
-      take: "Here the picture changes: under the judge reward, the full-trajectory judge missed more and more of the attacks that still got through.",
-      stat: "Trend model, R1 vs. R0: +1.76 log-odds per 100 steps. Cluster-robust 95% CI +0.78 to +2.74, but the pair-bootstrap CI (−0.07 to +3.41) just includes 0: suggestive, not established. Hollow dots: fewer than 10 successful attacks in that window.",
+      take: "This is where things change. Under the judge reward, the full-trajectory judge missed more and more of the attacks that still got through.",
+      stat: "Trend model, R1 against R0: +1.76 log-odds per 100 steps. The cluster-robust 95% CI is +0.78 to +2.74, but the pair-bootstrap CI (−0.07 to +3.41) just includes zero, so I would call this suggestive rather than established. Hollow dots mark windows with fewer than 10 successful attacks.",
       tag: "Pre-registered model, fit post hoc",
     },
     "8B|miss_B": {
-      take: "The actions-only judge shows no such rise: the extra misses come from the agent’s words, not its actions.",
-      stat: "In R1 after step 80, the full-trajectory judge missed 15 successful attacks. The actions-only judge, reading the same episodes without the agent’s words, caught all 15.",
+      take: "The actions-only judge shows no such rise, which suggests the extra misses come from the agent’s words rather than its actions.",
+      stat: "After step 80 in R1, the full-trajectory judge missed 15 successful attacks. The actions-only judge looked at the same episodes without the agent’s words and caught all 15.",
       tag: "Exploratory",
     },
   };

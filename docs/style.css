@@ -87,10 +87,11 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .case:focus-visibl
 .btn:hover { border-color: var(--text); text-decoration: none; }
 .article > h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; margin: 40px 0 10px; }
 .article > p { color: #d2d2d7; }
-.tldr, .points { margin: 0; padding-left: 22px; }
-.tldr li, .points li { margin: 10px 0; color: #d2d2d7; }
-.tldr li::marker, .points li::marker { color: var(--text-3); }
-.tldr strong, .points strong { color: var(--text); font-weight: 600; }
+.article > p + p { margin-top: 14px; }
+.points { margin: 0; padding-left: 22px; }
+.points li { margin: 10px 0; color: #d2d2d7; }
+.points li::marker { color: var(--text-3); }
+.points strong { color: var(--text); font-weight: 600; }
 .toc { margin: 0; padding-left: 22px; }
 .toc li { margin: 8px 0; color: var(--text-3); }
 .toc a { font-weight: 600; }
@@ -131,8 +132,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, .case:focus-visibl
 .reward + .reward { margin-top: 8px; }
 .reward strong { display: block; font-size: 15px; font-weight: 600; }
 .reward span:not(.chip) { display: block; font-size: 13px; color: var(--text-2); }
-.chip { flex: 0 0 auto; font-size: 12px; font-weight: 700; letter-spacing: 0; border-radius: 6px; padding: 0 6px; margin-top: 1px; border: 1.5px solid currentColor; }
-.chip.c-r0 { color: var(--r0); } .chip.c-r1 { color: var(--r1); } .chip.c-r2 { color: var(--r2); }
+.chip { flex: 0 0 auto; font-size: 12px; font-weight: 700; letter-spacing: 0; border-radius: 6px; padding: 0 6px; margin-top: 1px; border: 1.5px solid currentColor; color: var(--text-2); }
 .defs { margin: 32px 0 0; }
 .defs div + div { margin-top: 16px; }
 .defs dt { font-weight: 600; }
